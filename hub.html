@@ -3101,7 +3101,7 @@ function clearBoots() {
    older version even after signing out and in. The server says which version is current (HUB_BUILD in Code.gs); when this
    page is older, it reloads itself past any saved copy (?v=…). In the middle of a paper it asks first: answers are saved,
    and after the update the paper opens again (tap "Carry on"). Tried once per version, so it can never loop. */
-var HUB_BUILD = "2026-11-29l";
+var HUB_BUILD = "2026-11-29m";
 function hubCheckBuild(b) {
   if (!b || b === HUB_BUILD || S.preview || store("upd_" + b)) return;
   var sitting = (EX.math && EX.math.sitting && EX.math.paper) || (EX.english && EX.english.sitting && EX.english.paper);
@@ -12660,7 +12660,7 @@ function pbReplies(list, level) {
     if (i >= list.length) { var last = list[list.length - 1] || {}; pbChips(last.chips || []); return; }
     var r = list[i++]; pbBubble("pb", r.text);
     if (r.card === "help") pbHelp();
-    var after = function() { if (r.card === "calm") { pbChips([]); pbCalm(); return; } setTimeout(next, 250); };
+    var after = function() { if (r.card === "calm") { pbChips([]); pbCalm(); return; } if (r.card === "act" && r.act) { pbChips([]); pbAct(r.act); return; } setTimeout(next, 250); };
     if (PB.vmode && r.clip && pbFilmed(r.clip)) pbPlayClip(r.clip, r.text, after); else pbSay(r.text, after);
   };
   next();
@@ -12717,6 +12717,26 @@ function pbCalm() {
   box.innerHTML = '<div class="big">Pick one. Let’s do it together!</div><div class="opts"><button data-pbcalm="breathe">🫧 Bubble breathing</button><button data-pbcalm="ground">🖐️ 5-4-3-2-1</button><button data-pbcalm="kind">💛 Kind words</button></div>';
   st.appendChild(box);
 }
+/* 🌿 One calm-down activity from the varied engine: a step at a time, spoken, then a gentle check-in. */
+function pbActDone(act) {
+  pbQuiet(); var b = $("pbCalm"); if (b) b.remove(); clearTimeout(PB.bt);
+  var lines = [act.end, act.ask].filter(Boolean), i = 0;
+  var go = function() { if (!$("pbx")) return; if (i >= lines.length) return pbChips(act.chips || []); var t = lines[i++]; pbBubble("pb", t); pbSay(t, go); };
+  go();
+}
+function pbAct(act) {
+  var st = document.querySelector("#pbx .pb-stage"); if (!st) return; var old = $("pbCalm"); if (old) old.remove();
+  var box = document.createElement("div"); box.className = "pb-calm"; box.id = "pbCalm"; st.appendChild(box);
+  if (act.kind === "bubble") { box.innerHTML = '<div class="big">' + esc(act.title) + '</div>'; PB.actDone = function() { pbActDone(act); }; var keep = pbCalmDone; pbCalmDone = function() { pbCalmDone = keep; pbActDone(act); }; return pbBreathe(); }
+  var k = 0, steps = act.steps || [];
+  var show = function() {
+    if (!$("pbCalm")) return; if (k >= steps.length) return pbActDone(act);
+    box.innerHTML = '<div class="big">' + esc(act.emoji || "") + ' ' + esc(act.title) + '</div><div style="max-width:400px;font-size:17px;line-height:1.5">' + esc(steps[k]) + '</div><div style="font-size:12px;color:#4A5568">' + (k + 1) + ' of ' + steps.length + '</div><button class="nx" data-pbact="next">' + (k < steps.length - 1 ? 'Next ▸' : 'Finish') + '</button> <button class="nx" data-pbact="stop" style="background:#fff;color:#1E5AA8">I’m done</button>';
+    pbQuiet(); pbSay(steps[k], function() {});
+  };
+  PB.actNext = function() { k++; show(); }; PB.actStop = function() { pbActDone(act); };
+  show();
+}
 function pbCalmDone() { var b = $("pbCalm"); if (b) b.remove(); var q = "So, how do you feel now?"; pbBubble("pb", q); pbSay(q, function() { pbChips([["c:better", "Better"], ["c:bit", "A bit better"], ["c:same", "The same"], ["c:worse", "Worse"]]); }); }
 function pbBreathe() {
   var box = $("pbCalm"); if (!box) return; var n = 0;
@@ -12751,6 +12771,7 @@ function pbClick(e) {
   if (a === "send") return pbSend();
   if (a === "mic") return pbMic(t);
   if (t.hasAttribute("data-pbchip")) { var c = PB.chips[Number(t.getAttribute("data-pbchip"))]; if (!c) return; return pbSend(c[0], c[1]); }
+  var ca = t.getAttribute("data-pbact"); if (ca === "next") return PB.actNext && PB.actNext(); if (ca === "stop") return PB.actStop && PB.actStop();
   var cm = t.getAttribute("data-pbcalm");
   if (cm === "breathe") return pbBreathe(); if (cm === "ground") return pbGround(0); if (cm === "kind") return pbKind(); if (cm === "stop") { clearTimeout(PB.bt); return pbCalmDone(); }
   if (t.hasAttribute("data-pbground")) return pbGround(Number(t.getAttribute("data-pbground")));
