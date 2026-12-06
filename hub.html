@@ -3327,7 +3327,7 @@ function clearBoots() {
    older version even after signing out and in. The server says which version is current (HUB_BUILD in Code.gs); when this
    page is older, it reloads itself past any saved copy (?v=…). In the middle of a paper it asks first: answers are saved,
    and after the update the paper opens again (tap "Carry on"). Tried once per version, so it can never loop. */
-var HUB_BUILD = "2026-12-07a";
+var HUB_BUILD = "2026-12-07b";
 function hubCheckBuild(b) {
   if (!b || b === HUB_BUILD || S.preview || store("upd_" + b)) return;
   var sitting = (EX.math && EX.math.sitting && EX.math.paper) || (EX.english && EX.english.sitting && EX.english.paper);
@@ -4953,11 +4953,12 @@ function ccNewSheet(tab) {
   CC.ng = CC.ng || { members: [], reason: "", icon: "🦊", name: "", other: "" };
   var t2 = '<div class="cc-tabs2"><button data-ccnt="dm" class="' + (tab !== "group" ? "on" : "") + '">💬 A classmate</button><button data-ccnt="group" class="' + (tab === "group" ? "on" : "") + '">👥 New group</button></div>';
   if (tab !== "group") {
-    if (!h.dm) return ccSheetOpen(t2 + '<p>One-to-one chats are switched off by your teacher. You can ask for a group instead.</p>', ccNewTap);
+    if (!h.dm) return ccSheetOpen(t2 + '<p>One-to-one chats are switched off by your teacher.' + (h.groups !== false ? ' You can ask for a group instead.' : '') + '</p>', ccNewTap);
     ccSheetOpen(t2 + '<input class="cc-in" id="ccMateQ" type="search" placeholder="Search classmates" aria-label="Search classmates"><div class="cc-people" id="ccMates">' + mates.map(function(x) { CC.looks[x.n] = x.look; return '<button class="cc-person" data-ccdm="' + esc(x.n) + '">' + ccAv(x.n, "md") + esc(x.n) + '</button>'; }).join("") + '</div>', ccNewTap);
     var q = $("ccMateQ"); if (q) q.oninput = function() { var v = q.value.toLowerCase(); document.querySelectorAll("#ccMates [data-ccdm]").forEach(function(b) { b.style.display = b.getAttribute("data-ccdm").toLowerCase().indexOf(v) > -1 ? "" : "none"; }); };
     return;
   }
+  if (h.groups === false) return ccSheetOpen(t2 + '<p>Only your teacher can make group chats right now.' + (h.dm ? ' You can chat with a classmate one-to-one instead.' : '') + '</p>', ccNewTap);
   var G = CC.ng, max = (h.max || 6) - 1;
   ccSheetOpen(t2 + '<p style="margin-bottom:4px">' + (h.approve ? "Your teacher will say OK first. " : "") + 'Groups can have up to ' + (h.max || 6) + ' people.</p>' +
     '<div class="cc-lbl">Name and picture</div><div class="cc-pick" id="ccIcons">' + (h.icons || []).map(function(i) { return '<button data-ccicon="' + i + '" class="' + (G.icon === i ? "on" : "") + '" aria-label="Picture ' + i + '">' + i + '</button>'; }).join("") + '</div><input class="cc-in" id="ccGName" maxlength="40" placeholder="e.g. Science project team" value="' + esc(G.name) + '">' +
