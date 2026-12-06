@@ -3327,7 +3327,7 @@ function clearBoots() {
    older version even after signing out and in. The server says which version is current (HUB_BUILD in Code.gs); when this
    page is older, it reloads itself past any saved copy (?v=…). In the middle of a paper it asks first: answers are saved,
    and after the update the paper opens again (tap "Carry on"). Tried once per version, so it can never loop. */
-var HUB_BUILD = "2026-12-06d";
+var HUB_BUILD = "2026-12-07a";
 function hubCheckBuild(b) {
   if (!b || b === HUB_BUILD || S.preview || store("upd_" + b)) return;
   var sitting = (EX.math && EX.math.sitting && EX.math.paper) || (EX.english && EX.english.sitting && EX.english.paper);
@@ -13823,7 +13823,7 @@ function pbMic(btn) {
 .stu-row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0; }
 .stu-chip { min-height:40px; padding:0 14px; border-radius:99px; border:2px solid #E3DCEF; background:#fff; font-weight:800; font-size:13.5px; }
 .stu-chip.on { border-color:#231F3A; background:#FFE9A8; }
-.stu-chip.sw { display:inline-flex; align-items:center; gap:8px; } .stu-chip.sw i { width:18px; height:18px; border-radius:6px; background:var(--c); display:inline-block; }
+.stu-chip.stu-sw { display:inline-flex; align-items:center; gap:8px; } .stu-chip.stu-sw i { width:18px; height:18px; border-radius:6px; background:var(--c); display:inline-block; }
 .stu-lbl { font-weight:800; font-size:13px; color:#6A6585; margin:12px 0 4px; display:block; }
 .stu-in { width:100%; min-height:44px; border-radius:12px; border:2px solid #E3DCEF; padding:8px 12px; font:inherit; background:#fff; color:#231F3A; }
 .stu-range { width:100%; accent-color:#6E5BFF; }
@@ -14561,7 +14561,7 @@ var Studio = (function() {
         '<div class="stu-row"><label class="stu-btn ' + (ST.ov ? 'soft' : 'primary') + '">' + (ST.ov ? '🔁 Change it' : '＋ Add a photo or video') + '<input type="file" accept="image/*' + (ST.mode === "video" ? ',video/*' : '') + '" data-f="ovfile" hidden></label>' + (ST.ov ? '<button class="stu-chip" data-s="ovdel">🗑 Take it off</button>' : '') + '</div>' +
         (ST.ov && ST.ov.mode === "pip" ? '<label class="stu-lbl" for="stuOs">Size</label><input id="stuOs" class="stu-range" type="range" data-in="ovsize" min="0.2" max="0.6" step="0.02" value="' + ST.ov.size + '">' : '') + '</div>';
     } else if (t === "look") {
-      html = '<div class="stu-row">' + LOOKS.map(function(l) { return chip("data-look", l[0], '<i style="--c:' + l[2] + '"></i>' + h(l[1]), ST.look === l[0], " sw"); }).join("") + '</div><p class="stu-note">The filter is used on the whole video.</p>';
+      html = '<div class="stu-row">' + LOOKS.map(function(l) { return chip("data-look", l[0], '<i style="--c:' + l[2] + '"></i>' + h(l[1]), ST.look === l[0], " stu-sw"); }).join("") + '</div><p class="stu-note">The filter is used on the whole video.</p>';
     } else if (t === "speed") {
       html = clipChips() + (c && c.still ? '<p class="stu-note">Photos don’t have a speed. Change how long one shows in ✂️ Clips.</p>' : c ? '<div class="stu-row">' + SPEEDS.map(function(s) { return chip("data-speed", s[0], s[1], c.speed === s[0]); }).join("") + '</div>' : '') + '<p class="stu-note">Slow motion makes a clip longer, so keep an eye on the time.</p>';
     } else if (t === "text" || t === "sticker") {
@@ -14595,7 +14595,7 @@ var Studio = (function() {
     } else if (t === "cards") {
       html = tog("data-s=\"intro\"", ST.cards.intro, "🎬 Intro card (2 s)", "A title at the start.") + (ST.cards.intro ? '<input class="stu-in" data-in="introText" maxlength="40" placeholder="Your title" value="' + h(ST.cards.introText) + '" aria-label="Intro title">' : '') +
         tog("data-s=\"outro\"", ST.cards.outro, "🎉 End card (2 s)", "A goodbye at the end.") + (ST.cards.outro ? '<input class="stu-in" data-in="outroText" maxlength="40" value="' + h(ST.cards.outroText) + '" aria-label="End card words">' : '') +
-        '<span class="stu-lbl">Colours</span><div class="stu-row">' + THEMES.map(function(th) { return chip("data-theme", th[0], '<i style="--c:linear-gradient(135deg,' + th[1] + ',' + th[2] + ')"></i>' + th[0].charAt(0).toUpperCase() + th[0].slice(1), ST.cards.theme === th[0], " sw"); }).join("") + '</div>' +
+        '<span class="stu-lbl">Colours</span><div class="stu-row">' + THEMES.map(function(th) { return chip("data-theme", th[0], '<i style="--c:linear-gradient(135deg,' + th[1] + ',' + th[2] + ')"></i>' + th[0].charAt(0).toUpperCase() + th[0].slice(1), ST.cards.theme === th[0], " stu-sw"); }).join("") + '</div>' +
         '<p class="stu-note">Please don’t put names on your video.</p>';
     }
     p.innerHTML = html; lenUi();
@@ -15236,7 +15236,7 @@ var Maker = (function() {
       html = '<div class="stu-row">' + chip("data-m", "rotl", "↺ Turn left", false) + chip("data-m", "rotr", "↻ Turn right", false) + chip("data-m", "flipx", "⇋ Flip", d.photo.fx) + chip("data-m", "flipy", "⇵ Upside down", d.photo.fy) + '</div>' +
         slider("mkSt", "st", "📐 Straighten", -15, 15, 0.5, d.photo.st, "°");
     } else if (t === "look") {
-      html = '<div class="stu-row">' + LOOKS.map(function(l) { return chip("data-look", l[0], '<i style="--c:' + l[2] + '"></i>' + h(l[1]), d.look === l[0], " sw"); }).join("") + '</div>' +
+      html = '<div class="stu-row">' + LOOKS.map(function(l) { return chip("data-look", l[0], '<i style="--c:' + l[2] + '"></i>' + h(l[1]), d.look === l[0], " stu-sw"); }).join("") + '</div>' +
         (col && M.imgs.length ? '<div class="stu-row">' + chip("data-m", "fixall", "✨ Fix colours on every photo", d.order.length && d.order.every(function(i) { return d.fix[i]; })) + '</div><p class="stu-note">Fix colours makes dull or yellow photos look clearer, so they match.</p>' : '');
     } else if (t === "adjust") {
       html = slider("mkB", "bright", "☀️ Brightness", -60, 60, 1, d.adj.bright) + slider("mkC", "contrast", "◐ Contrast", -60, 60, 1, d.adj.contrast) + slider("mkS", "sat", "🎨 Colour", -100, 80, 1, d.adj.sat) +
