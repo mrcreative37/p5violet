@@ -1393,6 +1393,11 @@
   html.a11y-easy .mq-text, html.a11y-easy .ex-prompt, html.a11y-easy .ex-gtext, html.a11y-easy p, html.a11y-easy .cf-lr { line-height:1.75 !important; }
   html.a11y-still *, html.a11y-still *::before, html.a11y-still *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
   .say-btn { float:right; margin:-2px 0 4px 8px; width:40px; height:40px; border-radius:50%; border:2px solid var(--line); background:#fff; font-size:18px; cursor:pointer; line-height:1; }
+  body:not(.nav) #rdBtn { display:none; }
+  .rd-now { outline:3px solid #F2AE00; outline-offset:3px; border-radius:8px; }
+  #rdBar { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(84px + env(safe-area-inset-bottom)); z-index:9000; display:flex; align-items:center; gap:6px; background:#1E1A32; color:#fff; border-radius:999px; padding:6px 8px 6px 16px; box-shadow:0 8px 24px rgba(0,0,0,.3); font-weight:800; font-size:14px; white-space:nowrap; max-width:calc(100vw - 16px); }
+  #rdBar button { min-height:44px; min-width:44px; border:0; border-radius:999px; background:rgba(255,255,255,.16); color:#fff; font:inherit; padding:0 12px; cursor:pointer; }
+  @media (min-width:1024px) { #rdBar { bottom:24px; } } @media (max-width:420px) { #rdBar span { display:none; } #rdBar { padding:6px; } }
   .say-btn.on { background:var(--violet-2); border-color:var(--violet-2); color:#fff; }
   /* 🎯 Skill practice */
   .mw-sk { width:100%; margin-top:8px; }
@@ -1806,6 +1811,8 @@
 .pl-ppl { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; } .pl-ppl .pl-ch { min-height: 50px; font-size: 15.5px; padding: 9px 12px; gap: 10px; } .pl-ppl .pl-ch span:last-child { min-width: 0; overflow-wrap: anywhere; }
 .pl-pick { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 10px; min-height: 44px; } .pl-pick b { font-size: 14px; color: var(--muted); margin-right: 4px; }
 .pl-pick button { border: 0; background: var(--violet-2); color: #fff; border-radius: 999px; padding: 6px 12px; font-weight: 800; font-size: 14px; }
+.tsr-ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; font-size: 16px; line-height: 1.4; } .tsr-talk { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 14px; padding: 10px 14px; border-radius: 16px; background: #FFF7E0; border: 2px dashed #E0B640; font-size: 15px; font-weight: 700; color: #1E1A32; } .tsr-talk .btn { min-height: 48px; }
+.tsr-sc { display: flex; gap: 10px; align-items: flex-start; margin-top: 14px; min-height: 44px; font-size: 16px; font-weight: 700; } .tsr-sc input { width: 24px; height: 24px; flex: none; }
 .pl-priv { background: #FFF7E0; border: 2px dashed #E0B640; border-radius: 14px; padding: 10px 12px; font-size: 15px; margin: 0 0 12px; font-weight: 700; }
 /* 💬 replies to cards and certificates */
 .mbr { margin-top: 10px; background: #fff; border: 2px solid var(--line); border-radius: 18px; padding: 12px 14px; }
@@ -1837,6 +1844,8 @@
 .pm-col { width: 34px; height: 34px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1.5px var(--line); padding: 0; } .pm-col.on { box-shadow: 0 0 0 3px var(--violet-2); }
 .pm-t { border: 1.5px solid var(--line); background: #fff; border-radius: 12px; min-height: 44px; padding: 4px 10px; font-weight: 800; font-size: 14px; color: var(--ink); } .pm-t.on { background: var(--violet); color: #fff; border-color: var(--violet); }
 .pm-sep { width: 1px; height: 26px; background: var(--line); }
+/* ⏰ time is up, and "are you sure?" */
+.ex-up { text-align:center; max-width:520px; margin:24px auto; } .ex-up-i { font-size:52px; } .ex-up h2 { margin:4px 0 8px; } .ex-up .btn, .ex-sure .btn { width:100%; justify-content:center; margin-top:10px; min-height:48px; } .ex-sure p { font-size:17px; line-height:1.5; margin:4px 0 8px; }
 /* 🔁 retry when not passed */
 .rt-card { background: #FFF8E1; border: 2px solid #E8B400; border-radius: 20px; padding: 16px; margin: 12px 0; box-shadow: 3px 4px 0 #1E1A32; }
 .rt-card h3 { margin: 0 0 6px; font-size: 19px; line-height: 1.3; } .rt-card p { margin: 0 0 10px; line-height: 1.5; }
@@ -3092,7 +3101,7 @@ function pickPhoto(cb) {
   var f = $("filePick"); f.value = "";
   f.onchange = function() {
     var file = f.files && f.files[0]; if (!file) return;
-    Promise.all([shrink(file, 1280, 0.82), shrink(file, 480, 0.72)]).then(function(r) { cb({ photo: r[0], thumb: r[1] }); }).catch(function(e) { alert(e.message); });
+    Promise.all([shrink(file, 1080, 0.74), shrink(file, 400, 0.66)]).then(function(r) { cb({ photo: r[0], thumb: r[1] }); }).catch(function(e) { alert(e.message); });
   };
   f.click();
 }
@@ -3336,7 +3345,7 @@ function clearBoots() {
    older version even after signing out and in. The server says which version is current (HUB_BUILD in Code.gs); when this
    page is older, it reloads itself past any saved copy (?v=…). In the middle of a paper it asks first: answers are saved,
    and after the update the paper opens again (tap "Carry on"). Tried once per version, so it can never loop. */
-var HUB_BUILD = "2026-12-13c";
+var HUB_BUILD = "2026-12-30a";
 function hubCheckBuild(b) {
   if (!b || b === HUB_BUILD || S.preview || store("upd_" + b)) return;
   var sitting = (EX.math && EX.math.sitting && EX.math.paper) || (EX.english && EX.english.sitting && EX.english.paper);
@@ -3636,7 +3645,7 @@ function setTabs(h) {
   if ((S.tab === "chat" && !on.chat) || (S.tab === "home" && !on.home) || (S.tab === "games" && !on.games) || (S.tab === "ent" && !on.ent) || (S.tab === "board" && !on.board) || (S.tab === "mail" && !on.mail) || (S.tab === "poll" && !on.poll) || (S.tab === "spot" && !on.spot) || (S.tab === "bday" && !on.bday) || (S.tab === "league" && !on.league) || (S.tab === "today" && !on.today) || (S.tab === "compo" && !on.compo) || (S.tab === "math" && !on.math) || (S.tab === "photos" && !on.photos) || (S.tab === "ask" && !on.ask)) S.tab = "wall";
 }
 function go(tab) {
-  stopShow(); if (typeof orStopAll === "function") orStopAll();
+  stopShow(); if (typeof RD === "object" && RD.on) rdStop(); if (typeof orStopAll === "function") orStopAll();
   if (S.tab === "slides" && tab !== "slides" && SLE.deck) { slFlush(); slStop(); if (!S.preview) slRun("lock", { id: SLE.deck.id, sid: "" }).catch(function() {}); SLE.deck = null; }
   if (tab === "mission") { GM.sec = "mission"; tab = "games"; }
   if (S.tab === "games" && tab !== "games" && typeof stopGa === "function") stopGa();
@@ -4930,7 +4939,7 @@ function ccTapMsg(el) {
     var em = b.getAttribute("data-ccreact"), act = b.getAttribute("data-ccact"); ccSheetClose();
     if (em) ccApi("react", { room: CC.rid, id: m.id, r: em }).then(function(x) { if (x.msg) ccReplaceMsg(x.msg); }).catch(function(e2) { toast(e2.message); });
     if (act === "reply") { CC.reply = { id: m.id, f: m.f, t: m.k === "t" ? String(m.t).substring(0, 80) : m.k === "st" ? "Sticker" : m.k === "sh" ? "📎 " + (m.d.title || "") : "📊 " + (m.d.q || "") }; ccDrawRoom(true); var ta = $("ccText"); if (ta) ta.focus(); }
-    if (act === "read") try { var u = new SpeechSynthesisUtterance(m.k === "t" ? m.t : m.k === "sh" ? m.d.title : m.k === "poll" ? m.d.q : (CC_STK[m.d.id] || ["", ""])[1]); u.lang = "en-SG"; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (x) {}
+    if (act === "read") ttsSay(m.k === "t" ? m.t : m.k === "sh" ? m.d.title : m.k === "poll" ? m.d.q : (CC_STK[m.d.id] || ["", ""])[1]);
     if (act === "copy") try { navigator.clipboard.writeText(m.k === "t" ? m.t : m.k === "sh" ? m.d.title : m.k === "poll" ? m.d.q : ""); toast("Copied"); } catch (x) {}
     if (act === "edit") { CC.edit = m; ccDrawRoom(true); var t2 = $("ccText"); if (t2) t2.focus(); }
     if (act === "del") ccSheetOpen('<h3>🗑️ Delete this message?</h3><p>It will show “You deleted this message”. Your teachers can still see what it said.</p><div class="cc-btns"><button class="cc-b r" data-ccdelgo>Delete</button><button class="cc-b g" data-ccclose>Cancel</button></div>', function(t) { if (t.hasAttribute("data-ccdelgo")) ccApi("del", { room: CC.rid, id: m.id }).then(function(x) { ccSheetClose(); ccReplaceMsg(x.msg); }).catch(function(e3) { toast(e3.message); }); });
@@ -5156,7 +5165,7 @@ function fdOpen() {
     if (q) L.sort(function(a, b) { return b[0] - a[0]; });
     var el = $("fdList"); if (!el) return;
     el.innerHTML = L.length ? L.slice(0, q ? 12 : 60).map(function(x, i) { var p = x[1]; return '<button type="button" class="fd-row" role="listitem" data-fdi="' + P.indexOf(p) + '"><span class="fd-ic" aria-hidden="true">' + esc(p.icon) + '</span><span class="fd-t"><b>' + esc(p.name) + '</b><small>' + esc(p.where) + '</small></span><span class="fd-go">Go ›</span></button>'; }).join("")
-      : '<p class="muted" style="margin:10px 2px">Nothing called that yet. Try another word, or ask ' + esc((S.home && S.home.teacher) || "your teacher") + ' in 💬 Ask.</p>';
+      : '<p class="muted" style="margin:10px 2px">Nothing called that yet. Try another word, or ask ' + esc((S.home && (S.home.askWho || S.home.teacher)) || "your teacher") + ' in 💬 Ask.</p>';
   };
   draw(); var inp = $("fdQ"); inp.oninput = draw; inp.onkeydown = function(e) { if (e.key === "Enter") { var f = document.querySelector("#fdList [data-fdi]"); if (f) f.click(); } };
   $("fdList").onclick = function(e) { var b = e.target.closest("[data-fdi]"); if (!b) return; var p = P[Number(b.getAttribute("data-fdi"))]; closeSheet(); try { p.go(); } catch (x) {} };
@@ -6069,7 +6078,7 @@ function exIntroView() {
   var rl = function(ic, bg, t) { return '<div class="exi-rl"><i style="background:' + bg + '" aria-hidden="true">' + ic + '</i><span>' + t + '</span></div>'; };
   return '<div class="exb-wrap"><div class="sy-top"><button class="btn soft" data-exback>‹ All papers</button></div><div class="exi-tk"><div class="exi-h"><small>Mock exam · ' + (sub === "math" ? "Maths" : "English") + '</small><b>' + esc(p.title) + '</b></div>' +
     '<div class="exi-st"><span><b>' + p.n + '</b><small>questions</small></span><span><b>' + p.marks + '</b><small>marks</small></span><span><b>' + (p.minutes || "∞") + '</b><small>' + (p.minutes ? 'minutes' : 'no time limit') + '</small></span>' + (calc ? '<span><b>' + calc + '</b><small>' + (p.calc ? 'calculator' : 'no calculator') + '</small></span>' : '') + '</div><div class="exi-rules">' +
-    (p.minutes ? rl("⏱️", "#EEF3FF", 'The clock starts when you tap <b>Start</b>. When time is up, your paper is handed in for you.') : '') +
+    (p.minutes ? rl("⏱️", "#EEF3FF", 'The clock starts when you tap <b>Start</b>. When time is up, your work is handed in, or you choose what to do if you’re not halfway yet.') : '') +
     rl("💾", "#EAFAF1", 'Every answer saves by itself. You can carry on later, even on another device.' + (p.minutes ? ' <b>The clock keeps running while you’re away.</b>' : ' Tap <b>💾 Later</b> to stop and come back.')) +
     rl("🚩", "#FFF3DC", 'Stuck? <b>Flag</b> the question and come back to it.' + (sub === "math" ? ' Show your working for method marks.' : '')) +
     rl("🔒", "#F3EEFF", 'This paper is only for our class. It can’t be copied or printed, and your name is shown on it.') +
@@ -6116,13 +6125,18 @@ function exGo(id, btn) {
     var p = pd[0], dr = pd[1];
     done(); var sv = {}; try { sv = JSON.parse(store(exKey(id)) || "{}"); } catch (e) {}
     if (dr && dr.ans && (dr.at || 0) > (sv.at || 0)) sv = dr;   // 💾 saved on another device
-    X.paper = p; X.ans = sv.ans || {}; X.t0 = sv.t0 || Date.now(); X.away = sv.away || 0; X.imgs = X.imgs || {}; X.sitting = true; X.intro = null; X.confirm = false;
+    X.paper = p; X.ans = sv.ans || {}; X.t0 = sv.t0 || Date.now(); X.over = !!sv.over; X.ask = ""; X.away = sv.away || 0; X.imgs = X.imgs || {}; X.sitting = true; X.intro = null; X.confirm = false;
     exSave(); document.body.classList.add("ex-on");
-    (p.subject === "math" ? wpLoad(p).catch(function() {}) : Promise.resolve()).then(function() { renderExam(); exTick(); });   // ✏️📷 drawings and photos kept on this device
+    (p.subject === "math" ? wpLoad(p).catch(function() {}) : Promise.resolve()).then(function() {
+      if (exLeft() === 0) {   // ⏰ the clock ran out while the pupil was away: never handed in by itself
+        if (!exWrote(X, true)) { X.t0 = Date.now(); X.away = 0; exSave(); flash("You hadn’t written anything yet, so your time starts again now."); }
+        else X.ask = "away";
+      }
+      X.seen = Date.now(); renderExam(); exTick(); });   // ✏️📷 drawings and photos kept on this device
   }).catch(function(e) { done(); X.err = e.message; renderExam(); });
 }
-function exSave() { var X = EX[exSub()]; if (X.paper) { var at = Date.now(); store(exKey(X.paper.id), JSON.stringify({ ans: X.ans, t0: X.t0, away: X.away, at: at })); drSave("exam", X.paper.id, { ans: X.ans, t0: X.t0, away: X.away, label: X.paper.title }); } }
-function exLeft() { var X = EX[exSub()]; return X.paper && X.paper.minutes ? Math.max(0, X.paper.minutes * 60 - Math.floor((Date.now() - X.t0) / 1000)) : null; }
+function exSave() { var X = EX[exSub()]; if (X.paper) { var at = Date.now(); store(exKey(X.paper.id), JSON.stringify({ ans: X.ans, t0: X.t0, away: X.away, over: !!X.over, at: at })); drSave("exam", X.paper.id, { ans: X.ans, t0: X.t0, away: X.away, over: !!X.over, label: X.paper.title }); } }
+function exLeft() { var X = EX[exSub()]; return X.paper && X.paper.minutes && !X.over ? Math.max(0, X.paper.minutes * 60 - Math.floor((Date.now() - X.t0) / 1000)) : null; }
 function exTick() {
   clearInterval(EX.timer);
   EX.timer = setInterval(function() {
@@ -6130,9 +6144,44 @@ function exTick() {
     if (!X || !X.sitting) { var any = EX.english.sitting || EX.math.sitting; if (!any) clearInterval(EX.timer); return; }
     var left = exLeft(), el = $("exTime"); if (left == null) return;
     if (el) { el.textContent = Math.floor(left / 60) + ":" + ("0" + (left % 60)).slice(-2); el.parentNode.classList.toggle("low", left <= 300); }
-    if (left <= 0 && !X.busy) { flash("⏱️ Time’s up! Handing in your paper…"); exSubmit(true); }
+    var gone = Date.now() - (X.seen || Date.now()) > 60000; X.seen = Date.now();   // the page was asleep or in the background
+    if (left <= 0 && !X.busy && !X.ask) {
+      exCollect(X); var n = exWrote(X);
+      if (!gone && n >= X.paper.questions.length / 2) { flash("⏱️ Time’s up! Handing in your paper…"); exSubmit(true); }
+      else { X.ask = "up"; closeSheet(); exSave(); exSitView(); window.scrollTo(0, 0); }
+    }
   }, 1000);
 }
+/** How many questions have something written (an answer, working, or a picture). */
+function exWrote(X) { return X.paper.questions.filter(function(q) { var a = X.ans[q.id] || {}; return String(a.v == null ? "" : a.v).trim() || String(a.w == null ? "" : a.w).trim() || (X === EX.math && wpHas(q.id)); }).length; }
+function exCollect(X) {
+  document.querySelectorAll("[data-exq]").forEach(function(el) { var q = el.getAttribute("data-exq"); (X.ans[q] || (X.ans[q] = {})).v = el.value; });
+  document.querySelectorAll("[data-exw]").forEach(function(el) { var q = el.getAttribute("data-exw"); (X.ans[q] || (X.ans[q] = {})).w = el.value; });
+}
+/** ⏰ Time is up, but nothing is handed in until the pupil chooses. */
+function exUpView(X) {
+  var n = exWrote(X), all = X.paper.questions.length;
+  return '<div class="exb-wrap"><div class="cw-card ex-up" role="alertdialog" aria-label="Time is up"><div class="ex-up-i" aria-hidden="true">⏰</div><h2>The time is up</h2><p><b>Your paper has not been handed in.</b> ' +
+    (n ? 'You’ve done ' + n + ' of ' + all + ' questions, and they’re saved.' : 'Nothing is written yet, so there’s nothing to hand in.') + '</p>' +
+    (n ? '<button class="btn primary big" data-exup="more">✏️ Finish my paper</button><p class="cw-tip">No clock this time. ' + esc((S.home && S.home.teacher) || "Your teacher") + ' will see that you took extra time, and that’s fine.</p><button class="btn soft big" data-exup="hand">📤 Hand in what I’ve done</button>'
+       : '<button class="btn primary big" data-exup="fresh">▶ Start again with the full time</button>') +
+    '<button class="btn soft big" data-exup="later">‹ All papers</button>' + (X.err ? '<div class="msg err">' + esc(X.err) + '</div>' : '') + '</div></div>';
+}
+/** 📤 Are you sure? A clear question in the middle of the screen, so a stray double tap can't hand in a paper. */
+function exSure() {
+  var X = EX[exSub()], p = X.paper;
+  var d = sheet(p.retry ? "Hand in your retry?" : "Hand in your paper?", '<div class="ex-sure"><p>You’ve done <b>' + exWrote(X) + ' of ' + p.questions.length + '</b> questions.' + (p.attempts === 1 || p.retry ? ' You can hand this in only <b>once</b>.' : '') + '</p><button class="btn soft big" data-close>✏️ Not yet, keep working</button><button class="btn primary big" data-exup="yes" disabled>📤 Yes, hand it in</button></div>');
+  var at = Date.now(); d.onclick = function(e) { if (e.target.closest("[data-close]") && Date.now() - at > 400) closeSheet(); };   // a second quick tap neither closes this nor hands in
+  setTimeout(function() { var y = d.querySelector('[data-exup="yes"]'); if (y) y.disabled = false; }, 700);
+}
+document.addEventListener("click", function(e) {
+  var t = e.target.closest && e.target.closest("[data-exup]"); if (!t) return; var X = EX[exSub()], a = t.getAttribute("data-exup"); if (!X || !X.paper || X.busy) return;
+  if (a === "yes") { closeSheet(); return exSubmit(false, true); }
+  if (a === "hand") { if (!t.getAttribute("data-arm")) { t.setAttribute("data-arm", "1"); t.disabled = true; t.textContent = "Tap again to hand in " + exWrote(X) + " of " + X.paper.questions.length; setTimeout(function() { t.disabled = false; }, 700); return; } return exSubmit(true); }
+  if (a === "more") { X.over = true; X.ask = ""; exSave(); renderExam(); window.scrollTo(0, 0); return; }
+  if (a === "fresh") { X.t0 = Date.now(); X.away = 0; X.ask = ""; X.seen = Date.now(); exSave(); renderExam(); window.scrollTo(0, 0); return; }
+  if (a === "later") { exSave(); clearInterval(EX.timer); X.sitting = false; X.paper = null; X.intro = null; X.home = null; X.ask = ""; document.body.classList.remove("ex-on"); drFlush(); renderExam(); }
+});
 function exImgSlot(kind, id, k) { return '<div class="ex-img" data-eximg="' + kind + ':' + esc(id) + ':' + k + '">' + SPIN + '</div>'; }
 /* ✍️ One-word blanks (cloze, editing) are typed straight into the passage: a short question whose number, e.g. (41), is in its passage. */
 function exBlankNo(q) { var m = String(q.prompt || "").match(/^\s*(?:blank|gap|line|no\.?|number)?\s*\(?(\d{1,3})\)?/i); return m ? m[1] : (/^\d{1,3}$/.test(String(q.n)) ? String(q.n) : ""); }
@@ -6150,6 +6199,7 @@ function exInlineText(p, g, X) {
   }).replace(/\n/g, "<br>");
 }
 function exSitView() {
+  if (EX[exSub()].ask && !EX[exSub()].busy) { $("app").innerHTML = exUpView(EX[exSub()]); return; }
   var sub = exSub(), X = EX[sub], p = X.paper, gdone = {}, MT = sub === "math" ? fracHtml : esc;   // ➗ Maths: fractions stacked
   var left = exLeft(), answered = p.questions.filter(function(q) { var a = X.ans[q.id]; return a && String(a.v == null ? "" : a.v).trim() !== ""; }).length;
   var wm = esc(p.mark + " · " + p.today), wmSvg = "url(\"data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200"><text x="10" y="110" transform="rotate(-24 160 100)" font-family="Arial" font-size="17" fill="rgba(62,18,57,0.07)">' + wm + '</text></svg>') + "\")";
@@ -6197,7 +6247,7 @@ function exLoadImgs() {
       .catch(function() { el.innerHTML = '<div class="cw-tip">The picture couldn’t load. Tap to try again.</div>'; el.setAttribute("data-exretry", "1"); });
   });
 }
-function exSubmit(force) {
+function exSubmit(force, sure) {
   var sub = exSub(), X = EX[sub], p = X.paper; if (!p || X.busy) return;
   document.querySelectorAll("[data-exq]").forEach(function(el) { var a = X.ans[el.getAttribute("data-exq")] || (X.ans[el.getAttribute("data-exq")] = {}); a.v = el.value; });
   document.querySelectorAll("[data-exw]").forEach(function(el) { var a = X.ans[el.getAttribute("data-exw")] || (X.ans[el.getAttribute("data-exw")] = {}); a.w = el.value; });
@@ -6213,16 +6263,17 @@ function exSubmit(force) {
       exSitView(); flash(X.err, true); var el0 = $("exq_" + stop[0].id) || document.querySelector('[data-exq="' + stop[0].id + '"]'); if (el0) el0.scrollIntoView({ block: "center" }); return; }
     X.err = "";
   }
-  if (!force && !X.confirm) { X.confirm = true; exSitView(); setTimeout(function() { if (X.confirm && !X.busy && X.sitting) { X.confirm = false; if (X.sitting && exSub() === sub) exSitView(); } }, 5000); return; }
+  if (!force && !sure) { exSitView(); exSure(); return; }
   X.busy = true; X.err = ""; exSitView();
   var pics = sub === "math" ? wpCollect(p) : {};
+  var askWas = X.ask; X.ask = "";
   Object.keys(pics).forEach(function(qid) { pics[qid].forEach(function(x, k) { WP_SHOWN[p.id + ":" + qid + ":" + k] = x.data; }); });   // show them on the result straight away
   var R0 = X.retryOf, call0 = p.retry ? exCall("retry", { id: p.id, answers: X.ans, pics: pics, ids: R0 ? R0.retry.ids : [], before: R0 ? R0.total : 0, marks: R0 ? R0.marks : [] })
     : exCall("submit", { id: p.id, answers: X.ans, seconds: Math.round((Date.now() - X.t0) / 1000), away: X.away, pics: pics, final: !!force });
   call0.then(function(r) { X.retryOf = null;
-    store(exKey(p.id), null); drDrop("exam", p.id); if (sub === "math") wpClearPaper(p); X.busy = false; X.sitting = false; X.confirm = false; X.res = r; X.home = null; document.body.classList.remove("ex-on"); mwRefresh(true);
+    store(exKey(p.id), null); drDrop("exam", p.id); if (sub === "math") wpClearPaper(p); X.busy = false; X.sitting = false; X.confirm = false; X.over = false; X.ask = ""; X.res = r; X.home = null; document.body.classList.remove("ex-on"); mwRefresh(true);
     if (exSub() === sub) renderExam();
-  }).catch(function(e) { X.busy = false; X.confirm = false; X.err = e.message + " Your answers are still saved. Try again."; if (exSub() === sub) exSitView(); });
+  }).catch(function(e) { X.busy = false; X.confirm = false; X.ask = askWas || (exLeft() === 0 ? "up" : ""); X.err = e.message + " Your answers are still saved. Try again."; if (exSub() === sub) exSitView(); });
 }
 
 /* 🔁 RETRY WHEN NOT PASSED: below the pass mark, the pupil can retry (once) every question that didn't get full marks.
@@ -6246,7 +6297,7 @@ function exRetryStart() {
   var p = JSON.parse(JSON.stringify(R.paper)); p.questions = p.questions.filter(function(q) { return R.retry.ids.indexOf(q.id) > -1; }); p.minutes = 0; p.retry = true;
   p.mark = (S.home && (S.home.short || S.home.me)) || ""; p.today = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
   var groups = {}; p.questions.forEach(function(q) { if (q.group) groups[q.group] = 1; }); p.groups = (p.groups || []).filter(function(g) { return groups[g.id]; });
-  X.retryOf = R; X.paper = p; X.ans = {}; X.t0 = Date.now(); X.away = 0; X.sitting = true; X.confirm = false; X.err = ""; X.res = null;
+  X.retryOf = R; X.paper = p; X.ans = {}; X.t0 = Date.now(); X.over = false; X.ask = ""; X.away = 0; X.sitting = true; X.confirm = false; X.err = ""; X.res = null;
   if (sub === "math") p.questions.forEach(function(q) { delete WP[q.id]; });
   document.body.classList.add("ex-on"); exSitView(); window.scrollTo(0, 0);
 }
@@ -6334,7 +6385,7 @@ document.addEventListener("input", function(e) {
   if (id) (X.ans[id] = X.ans[id] || {}).v = el.value; else (X.ans[w] = X.ans[w] || {}).w = el.value;
   clearTimeout(EX.st); EX.st = setTimeout(function() { exSave(); exCount(); }, 400);
 });
-document.addEventListener("visibilitychange", function() { if (document.hidden) { ["english", "math"].forEach(function(s) { var X = EX[s]; if (X.sitting) { X.away = (X.away || 0) + 1; var cur = X === EX[exSub()]; if (cur) exSave(); else store(exKey(X.paper.id), JSON.stringify({ ans: X.ans, t0: X.t0, away: X.away })); } }); } });
+document.addEventListener("visibilitychange", function() { if (document.hidden) { ["english", "math"].forEach(function(s) { var X = EX[s]; if (X.sitting) { X.away = (X.away || 0) + 1; var cur = X === EX[exSub()]; if (cur) exSave(); else store(exKey(X.paper.id), JSON.stringify({ ans: X.ans, t0: X.t0, away: X.away, over: !!X.over })); } }); } });
 document.addEventListener("copy", function(e) { if (document.body.classList.contains("ex-on") && e.target && e.target.closest && e.target.closest(".ex-paper,.ex-zoom")) e.preventDefault(); });
 // ---------------- ⚡ Instant screens: each section's last copy is kept on this device and shown at once, then refreshed ----------------
 function devKey(k) { return "dc_" + hh((S.home && S.home.me) || "") + "_" + k; }      // 🔒 no name in the key
@@ -6440,7 +6491,7 @@ var TTS = { run: 0, keep: [], hinted: false };
 function ttsVoice() {
   var V = []; try { V = speechSynthesis.getVoices() || []; } catch (e) {}
   // Voices on the device come first. Chrome's "Google …" voices are made on Google's servers (the text would be sent there), so they are never chosen.
-  var pick = function(rx, local) { return V.filter(function(v) { return rx.test(v.lang) && !/^Google /i.test(v.name || "") && (!local || v.localService); })[0]; };
+  var pick = function(rx, local) { return V.filter(function(v) { return rx.test(v.lang) && (v.localService || !/^Google /i.test(v.name || "")) && (!local || v.localService); })[0]; };
   return pick(/^en[-_](GB|SG)/i, true) || pick(/^en[-_](AU|IE|NZ|IN|ZA)/i, true) || pick(/^en/i, true) || pick(/^en[-_](GB|SG)/i) || pick(/^en/i) || null;
 }
 function ttsChunks(t) {
@@ -6453,14 +6504,19 @@ function ttsChunks(t) {
   if (cur.trim()) out.push(cur.trim());
   return out;
 }
+/** What the voice should say: no emoji names, and Maths signs as words. */
+function ttsClean(t) {
+  try { t = String(t == null ? "" : t).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{20E3}]/gu, " "); } catch (e) { t = String(t || ""); }
+  return t.replace(/_{2,}/g, " blank ").replace(/×/g, " times ").replace(/÷/g, " divided by ").replace(/(\d)\s*[−–]\s*(\d)/g, "$1 minus $2").replace(/\bcm²/g, "square centimetres").replace(/\bm²/g, "square metres").replace(/\bcm³/g, "cubic centimetres").replace(/\bm³/g, "cubic metres").replace(/[‹›▶▸◀•●○]/g, " ").replace(/\s+/g, " ").trim();
+}
 function ttsStop() { TTS.run++; TTS.keep = []; try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); } catch (e) {} }
 /** Reads text aloud. o: { rate, whole (don't split), onWord(charIndex), onDone(), onFail() }. Returns false if it can't even try. */
 function ttsSay(text, o) {
   o = o || {};
-  if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") { ttsNote("This device can’t read aloud. Try another browser, such as Chrome or Safari."); if (o.onFail) o.onFail(); return false; }
+  if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") { ttsNote("This browser can’t read aloud (the one inside Telegram and some other apps can’t). Open the Class Hub in Chrome or Safari."); if (o.onFail) o.onFail(); return false; }
   var busy = false; try { busy = speechSynthesis.speaking || speechSynthesis.pending; } catch (e) {}
   ttsStop();
-  var run = TTS.run, plain = !!o._plain, started = false, chunks = o.whole ? [String(text || "").trim()] : ttsChunks(text);
+  var run = TTS.run, plain = !!o._plain, started = false, chunks = o.whole ? [String(text || "").trim()] : ttsChunks(ttsClean(text));
   chunks = chunks.filter(String); if (!chunks.length) { if (o.onFail) o.onFail(); return false; }
   var fail = function(msg) { if (run !== TTS.run) return; ttsStop(); if (o.onFail) o.onFail(); ttsNote(msg); };
   var go = function() {
@@ -6487,6 +6543,7 @@ function ttsSay(text, o) {
     setTimeout(function() {                                             // nothing started: say why instead of staying silent
       if (run !== TTS.run || started) return;
       var sp = false; try { sp = speechSynthesis.speaking; } catch (e) {}
+      if (!sp && !plain) { var o3 = {}; for (var k3 in o) o3[k3] = o[k3]; o3._plain = true; ttsSay(text, o3); return; }   // that voice stayed silent: try the device's own default
       if (!sp) fail("No sound started. This device may not have an English voice. Try Chrome or Safari, or another device.");
     }, 3500);
     if (!TTS.hinted && /iPhone|iPad|iPod/i.test(navigator.userAgent || "")) { TTS.hinted = true; ttsNote("🔊 No sound? Turn off silent mode (the switch on the side) and turn the volume up."); }
@@ -6508,6 +6565,7 @@ document.addEventListener("click", function(e) {
   var b = e.target.closest && e.target.closest("[data-listen]"); if (!b) return;
   var id = b.getAttribute("data-listen"); if (LST.on === id) { lstStop(); return; }
   var txt = LST.t[id]; if (!txt) return;
+  var qc = b.closest(".mq-q,.ex-q,.mk"), op = qc && qc.querySelector(".mq-opts"); if (op) txt += ". " + sayChoices(op);   // the choices too
   var reset = function() { if (LST.on !== id) return; var bb = document.querySelector('[data-listen="' + id + '"]'); if (bb) bb.innerHTML = bb.getAttribute("data-l") || "🔊 Listen"; LST.on = null; };
   if (LST.on) { var ob = document.querySelector('[data-listen="' + LST.on + '"]'); if (ob) ob.innerHTML = ob.getAttribute("data-l") || "🔊 Listen"; LST.on = null; }
   b.setAttribute("data-l", b.innerHTML); b.innerHTML = "⏹ Stop"; LST.on = id;
@@ -7302,11 +7360,12 @@ function hh(s) { s = String(s || ""); var h = 5381; for (var i = 0; i < s.length
 // Saved on this device only. Reading aloud uses the device's own voice (one built into the phone or tablet is
 // chosen first, so the words aren't sent anywhere), and only reads questions and passages, never pupils' work. 🔒
 var A11Y = (function() { try { return JSON.parse(localStorage.getItem("hub_a11y") || "{}") || {}; } catch (e) { return {}; } })();
+if (A11Y.say === undefined) A11Y.say = true;   // 🔊 on from the start; a pupil can switch it off
 function a11ySave() { try { localStorage.setItem("hub_a11y", JSON.stringify(A11Y)); } catch (e) {} a11yApply(); }
 function a11yApply() {
   var c = document.documentElement.classList;
   c.toggle("a11y-l", A11Y.size === 1); c.toggle("a11y-xl", A11Y.size === 2); c.toggle("a11y-easy", !!A11Y.easy); c.toggle("a11y-still", !!A11Y.still); c.toggle("a11y-say", !!A11Y.say);
-  if (A11Y.say) sayScan(); else document.querySelectorAll(".say-btn").forEach(function(b) { b.remove(); });
+  if (A11Y.say) sayScan(); else { document.querySelectorAll(".say-btn").forEach(function(b) { b.remove(); }); document.querySelectorAll("[data-say-on]").forEach(function(x) { x.removeAttribute("data-say-on"); }); }   // so they come back when it's switched on again
 }
 (function() {
   var top = document.querySelector(".top-in"), me = $("meBtn");
@@ -7318,7 +7377,7 @@ function a11ySheet() {
   sheet("Reading help",
     '<div class="a11y-lab">Text size</div><div class="a11y-size" role="radiogroup" aria-label="Text size">' + [["Normal", 0, 17], ["Bigger", 1, 20], ["Biggest", 2, 23]].map(function(x) { var on = (A11Y.size || 0) === x[1]; return '<button role="radio" aria-checked="' + on + '" class="' + (on ? 'on' : '') + '" data-a11ysize="' + x[1] + '"><span style="font-size:' + x[2] + 'px">A</span><small>' + x[0] + '</small></button>'; }).join("") + '</div>' +
     row("easy", "🔤", "Easy-read letters", "Clearer letters with more space between words and lines.") +
-    row("say", "🔊", "Read questions aloud", "A 🔊 button appears next to each question. Uses this device’s own voice.") +
+    row("say", "🔊", "🔊 next to each question", "Tap it to hear that question. The 🔊 at the top reads the whole page. Uses this device’s own voice.") +
     row("next", "⏬", "Jump to the next question", "After you choose an answer, the next question comes up.") +
     row("still", "🧘", "Fewer animations", "Stops moving and sliding effects.") +
     '<p class="muted" style="margin:12px 2px 0;font-size:14px">These choices are saved on this device only. Your teachers can see which sections you use, so they can help you and make the app better.</p>');
@@ -7331,11 +7390,21 @@ document.addEventListener("click", function(e) {
 });
 document.addEventListener("change", function(e) { var t = e.target; if (t && t.hasAttribute && t.hasAttribute("data-a11y")) { A11Y[t.getAttribute("data-a11y")] = t.checked; a11ySave(); } });
 // 🔊 read aloud
-var SAY_SEL = ".mq-text, .ex-prompt, .ex-gtext, .sy-q, [data-say]", SAY = { on: null, timer: 0 };
+var SAY_SEL = ".mq-text, .ex-prompt, .ex-gtext, .mp-card .mp-q, [data-say]", SAY = { on: null, timer: 0 };
+function sayChoices(op) { return "The choices are: " + Array.prototype.map.call(op.querySelectorAll(".mq-opt"), function(b) { return sayText(b).replace(/^\s*\((\d)\)\s*/, "$1. "); }).join(". "); }
+/** The words of an element, with stacked fractions said properly ("3 over 4"), and without its buttons. */
+function sayText(el) {
+  var c = el.cloneNode(true); c.querySelectorAll(".say-btn,.lst,.ex-flag,.vb-goto,script,style,[aria-hidden=true]").forEach(function(x) { x.remove(); });
+  c.querySelectorAll('[role="math"][aria-label]').forEach(function(x) { x.textContent = " " + x.getAttribute("aria-label") + " "; });
+  c.querySelectorAll("input,textarea,select").forEach(function(x) { x.parentNode.replaceChild(document.createTextNode(" blank "), x); });
+  return c.textContent.replace(/\s+/g, " ").trim();
+}
+/** Already has its own 🔊 Listen for this same question? Then no second button. */
+function sayHas(el) { var q = el.closest(".mq-q,.ex-q,.ex-group,.sy-q,.mk"); return !!(el.querySelector("[data-listen]") || (q && q.querySelector("[data-listen]"))); }
 function sayScan() {
   if (!A11Y.say) return;
   document.querySelectorAll(SAY_SEL).forEach(function(el) {
-    if (el.getAttribute("data-say-on") || !el.textContent.trim()) return;
+    if (el.getAttribute("data-say-on") || !el.textContent.trim() || sayHas(el)) return;
     el.setAttribute("data-say-on", "1");
     var b = document.createElement("button"); b.type = "button"; b.className = "say-btn"; b.setAttribute("data-sayit", ""); b.setAttribute("aria-label", "Read this aloud"); b.textContent = "🔊";
     el.parentNode.insertBefore(b, el);
@@ -7351,14 +7420,71 @@ function sayVoice() {
 function sayIt(btn) {
   var el = btn.nextElementSibling; if (!el) return;
   try { if (speechSynthesis.speaking && SAY.on === el) { ttsStop(); SAY.on = null; btn.classList.remove("on"); return; } } catch (e) {}
-  var t = el.innerText.replace(/_{2,}/g, " blank ").replace(/\s+/g, " ").trim(), opts = el.parentNode && el.parentNode.querySelector(".mq-opts");
-  if (opts && el.classList.contains("mq-text")) t += ". The choices are: " + Array.prototype.map.call(opts.querySelectorAll(".mq-opt"), function(b) { return b.innerText.replace(/^\s*\((\d)\)\s*/, "$1. "); }).join(". ");
+  var t = sayText(el), opts = el.parentNode && el.parentNode.querySelector(".mq-opts");
+  if (opts && el.classList.contains("mq-text")) t += ". " + sayChoices(opts);
+  var cx = el.classList.contains("mp-q") && el.parentNode.querySelector(".mp-ctx"); if (cx) t = sayText(cx) + ". " + t;
   document.querySelectorAll(".say-btn.on").forEach(function(b) { b.classList.remove("on"); });
   var off = function() { btn.classList.remove("on"); if (SAY.on === el) SAY.on = null; };
   SAY.on = el; btn.classList.add("on");
   if (!ttsSay(t.substring(0, 3000), { rate: 0.92, onDone: off, onFail: off })) off();
 }
 try { if (window.speechSynthesis) speechSynthesis.getVoices(); } catch (e) {}
+/* =================== 🔊 READ THIS PAGE (29 Dec 2026): works in every section ===================
+   One 🔊 button on every screen. It reads what is on the screen now, a piece at a time, starting from what the pupil can see,
+   and marks the piece being read. It never reads what a pupil typed. ⏸ pause, ⏭ next, ⏹ stop. The device's own voice. */
+var RD = { L: [], i: 0, on: false, run: 0, t: 0 };
+function rdRoot() {
+  var s = $("sheetBody"); if (s && s.offsetParent !== null) return s;
+  var f = $("cmFrame"); if (f && f.offsetParent !== null) { try { if (f.contentDocument && f.contentDocument.body && f.contentDocument.body.textContent.trim()) return f.contentDocument.body; } catch (e) {} }
+  return $("app");
+}
+var RD_SKIP = "script,style,svg,textarea,input,select,option,[aria-hidden=true],[hidden],[data-noread],.say-btn,.lst,.ex-pal,.ex-bar,.fd-btn,.sheet-top,nav";
+function rdPieces(root) {
+  var out = [], doc = root.ownerDocument, win = doc.defaultView, blk = function(el) { return !/^(inline|inline-block|inline-flex|contents|ruby|ruby-text)/.test(win.getComputedStyle(el).display); };
+  var last = null, w = doc.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n;
+  while ((n = w.nextNode()) && out.length < 400) {
+    if (!n.nodeValue.trim()) continue; var p = n.parentElement; if (!p || p.closest(RD_SKIP)) continue;
+    var m = p.closest('[role="math"]'); if (m) p = m.parentElement;
+    if (!p.getClientRects().length || win.getComputedStyle(p).visibility === "hidden") continue;
+    var b = p; while (b !== root && !blk(b)) b = b.parentElement;
+    if (b === last) continue; last = b; if (out.some(function(x) { return x === b || x.contains(b) && x !== root && x.children.length < 1; })) continue; out.push(b);
+  }
+  return out;
+}
+/** Only the piece's own words: words inside a smaller block are their own piece. */
+function rdText(el, all) {
+  var c = el.cloneNode(true), a = el.querySelectorAll("*"), b = c.querySelectorAll("*"); for (var i = a.length - 1; i >= 0; i--) if (all.indexOf(a[i]) > -1 && b[i]) b[i].remove();
+  c.querySelectorAll(RD_SKIP).forEach(function(x) { x.remove(); }); return ttsClean(sayText(c));
+}
+function rdStart() {
+  if (RD.on) return rdStop();
+  try { uaTool("a11y"); } catch (x) {}
+  var root = rdRoot(), L = rdPieces(root), H = window.innerHeight, off = 0, f = $("cmFrame"); if (root.ownerDocument !== document && f) off = f.getBoundingClientRect().top;
+  L = L.map(function(el) { return { el: el, t: rdText(el, L) }; }).filter(function(x) { return /[A-Za-z0-9\u4e00-\u9fff]/.test(x.t); });
+  if (!L.length) return flash("There are no words to read on this screen.");
+  var bar = document.querySelector(".top"), topY = bar ? Math.max(0, bar.getBoundingClientRect().bottom) : 60, k = 0; for (; k < L.length; k++) { var r = L[k].el.getBoundingClientRect(); if (r.bottom + off > topY && r.top + off < H) break; }
+  RD.L = L; RD.i = k < L.length ? k : 0; RD.on = true; RD.wait = false; lstStop(); rdBar(); rdNext();
+  clearInterval(RD.t); RD.t = setInterval(function() { if (!RD.on) return clearInterval(RD.t); var x = RD.L[RD.i]; if (!RD.wait && (TTS.run !== RD.run || (x && !x.el.isConnected))) rdStop(TTS.run !== RD.run); }, 400);   // another 🔊 was tapped, or the screen changed
+}
+function rdMark(el) { document.querySelectorAll(".rd-now").forEach(function(x) { x.classList.remove("rd-now"); }); if (RD.mk) try { RD.mk.style.outline = ""; } catch (e) {} RD.mk = null; if (!el) return;
+  if (el.ownerDocument === document) el.classList.add("rd-now"); else { el.style.outline = "3px solid #F2AE00"; RD.mk = el; }
+  var r = el.getBoundingClientRect(); if (el.ownerDocument !== document || r.top < 90 || r.bottom > window.innerHeight - 150) try { el.scrollIntoView({ block: "center", behavior: A11Y.still ? "auto" : "smooth" }); } catch (e) {} }
+function rdNext() {
+  if (!RD.on) return; var x = RD.L[RD.i]; if (!x) return rdStop(); rdMark(x.el); RD.wait = false;
+  var ok = ttsSay(x.t.substring(0, 3000), { rate: .92, onDone: function() { if (!RD.on) return; RD.i++; rdNext(); }, onFail: function() { rdStop(true); } }); RD.run = TTS.run; if (!ok) rdStop(true);
+}
+function rdStop(quiet) { RD.on = false; clearInterval(RD.t); rdMark(null); var b = $("rdBar"); if (b) b.remove(); document.body.classList.remove("rd-on"); if (!quiet) ttsStop(); }
+function rdBar() {
+  var b = $("rdBar"); if (!b) { b = document.createElement("div"); b.id = "rdBar"; b.setAttribute("role", "group"); b.setAttribute("aria-label", "Reading aloud"); document.body.appendChild(b); document.body.classList.add("rd-on"); }
+  b.innerHTML = '<span>🔊 Reading</span><button type="button" data-rd="pause">' + (RD.wait ? '▶ Go on' : '⏸ Pause') + '</button><button type="button" data-rd="next" aria-label="Next part">⏭</button><button type="button" data-rd="stop">⏹ Stop</button>';
+}
+document.addEventListener("click", function(e) {
+  var t = e.target.closest && e.target.closest("[data-rd]"); if (!t) return; var a = t.getAttribute("data-rd");
+  if (a === "go") return rdStart(); if (!RD.on) return; if (a === "stop") return rdStop();
+  if (a === "next") { RD.i++; RD.wait = false; rdBar(); return rdNext(); }
+  if (RD.wait) { RD.wait = false; rdBar(); return rdNext(); } RD.wait = true; ttsStop(); rdBar();
+});
+(function() { var a = $("a11yBtn"); if (!a || $("rdBtn")) return; var b = document.createElement("button"); b.id = "rdBtn"; b.type = "button"; b.className = "a11y-btn"; b.setAttribute("data-rd", "go"); b.setAttribute("aria-label", "Read this page aloud"); b.title = "Read this page aloud"; b.innerHTML = '<span aria-hidden="true">🔊</span>'; a.parentNode.insertBefore(b, a); a.style.marginLeft = "0"; })();
 // ⏬ after choosing an answer, bring up the next question (only the first time a question is answered)
 var NEXTQ = typeof WeakSet === "function" ? new WeakSet() : null;
 document.addEventListener("click", function(e) {
@@ -8509,7 +8635,7 @@ function dicLook(word) {
 }
 function dicSay() {
   var r = DIC.res; if (!r) return;
-  var speak = function() { try { var u = new SpeechSynthesisUtterance(r.word); u.lang = "en-GB"; u.rate = 0.85; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { flash("Sorry, this device can’t say words.", true); } };
+  var speak = function() { ttsSay(r.word, { rate: .85 }); };
   if (r.audio) { try { var a = new Audio(r.audio); a.play().catch(speak); } catch (e) { speak(); } } else speak();
 }
 document.addEventListener("click", function(e) {
@@ -9496,9 +9622,9 @@ document.addEventListener("click", function(ev) {
   if (t.hasAttribute("data-msag")) { var d0 = busy(t); return msRun("agent", { n: t.getAttribute("data-msag") }).then(function(h) { d0(); closeSheet(); MS.h = h; msDrawHq(); }, function(e) { d0(); flash(e.message, true); }); }
   if (t.hasAttribute("data-msagent")) return msAgentSheet();
   if (t.hasAttribute("data-msgo")) { var g = t.getAttribute("data-msgo"); return msStart(/^\d+$/.test(g) ? Number(g) : g, MS.h && MS.h.cases && /^\d+$/.test(g) && MS.h.cases[+g] && MS.h.cases[+g].done && !(MS.h.cur && MS.h.cur.c === +g)); }
-  if (t.hasAttribute("data-msback")) { try { speechSynthesis.cancel(); } catch (e) {} MS.view = "hq"; MS.room = null; MS.brief = MS.view === "hq" ? MS.brief : null; MS.esc = null; return renderMissions(); }
+  if (t.hasAttribute("data-msback")) { ttsStop(); MS.view = "hq"; MS.room = null; MS.brief = MS.view === "hq" ? MS.brief : null; MS.esc = null; return renderMissions(); }
   if (t.hasAttribute("data-msenter")) { MS.view = "room"; return msDrawRoom(); }
-  if (t.hasAttribute("data-mssay")) { try { var u = new SpeechSynthesisUtterance(MS.brief.story); u.lang = "en-GB"; u.rate = 0.92; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { flash("Sorry, this device can’t read aloud.", true); } return; }
+  if (t.hasAttribute("data-mssay")) { ttsSay(MS.brief.story, { rate: .92 }); return; }
   if (t.hasAttribute("data-mstorch")) { var d1 = busy(t); return msRun("torch").then(function(r) { d1(); MS.clue = r.clue; msAfter(r); }, function(e) { d1(); flash(e.message, true); }); }
   if (t.hasAttribute("data-mspick")) { if (MS.busy) return; MS.busy = true; t.classList.add("sel");
     msRun("check", { pick: t.getAttribute("data-mspick"), answer: t.getAttribute("data-mspick") }).then(function(r) { MS.busy = false; MS.last = r.done ? r : null; if (r.done) MS.clue = ""; msAfter(r); }, function(e) { MS.busy = false; flash(e.message, true); }); }
@@ -9677,7 +9803,7 @@ function gaBoardHtml(k) {
   return '<div class="ga-board"><h3>🏆 Today’s top 5</h3>' + (B.length ? B.map(function(r, i) { var fr = r.f === "rainbow" ? 'linear-gradient(90deg,#E53935,#FFB300,#43A047,#1E88E5,#8E24AA)' : r.f;
     return '<div class="ga-brow"><i>' + ["🥇", "🥈", "🥉", "4", "5"][i] + '</i><b' + (fr ? ' class="fr" style="--fr:' + fr + '"' : '') + '>' + esc(r.n) + (r.t ? ' <small>' + esc(r.t) + '</small>' : '') + '</b><em>' + gaFmt(k, r.v) + (gaUnit(k) ? ' ' + gaUnit(k) : '') + '</em></div>'; }).join("") : '<p class="muted">Nobody yet. Be the first today!</p>') + '</div>';
 }
-function stopGa() { clearInterval(GA.tick); GA.tick = 0; if (GA.raf) { cancelAnimationFrame(GA.raf); GA.raf = 0; } try { speechSynthesis.cancel(); } catch (e) {} GA.run = null; }
+function stopGa() { clearInterval(GA.tick); GA.tick = 0; if (GA.raf) { cancelAnimationFrame(GA.raf); GA.raf = 0; } if (GA.run) ttsStop(); GA.run = null; }
 /** The frame round every game: a bar with the name, a clock (or countdown) and Stop. */
 function gaFrame(inner, opts) {
   opts = opts || {}; var x = gaGameInfo(GA.g);
@@ -9954,7 +10080,7 @@ document.addEventListener("click", function(ev) { if (!GA.run || GA.run.k !== "m
 });
 
 /* ---------- 🐝 SPELLING BEE (hear it, read the meaning, spell it; 3 lives) ---------- */
-function sbSay(w) { try { var u = new SpeechSynthesisUtterance(w.toLowerCase()); u.lang = "en-GB"; u.rate = 0.8; speechSynthesis.cancel(); speechSynthesis.speak(u); return true; } catch (e) { return false; } }
+function sbSay(w) { return ttsSay(w.toLowerCase(), { rate: .8 }); }
 GA_PLAY.sb = function(R) { var W = gaWords(R, 4, 13, true); GA.run = { k: "sb", list: W.w.slice(0, 25), i: -1, ok: 0, lives: 3, run: 0, seen: [] }; gaFrame('<div class="sb" id="sbBox"></div>', { info: '❤️❤️❤️' }); gaClock(0); sbNext(); };
 function sbNext() { var G = GA.run; G.i++; if (G.i >= G.list.length || G.lives <= 0) return sbEnd(); G.w = G.list[G.i]; G.tries = 0; sbDraw(); if (G.i === 0) sbSay(G.w[0]); else setTimeout(function() { if (GA.run === G) sbSay(G.w[0]); }, 250); }
 function sbDraw(msg) { var G = GA.run, tts = "speechSynthesis" in window;
@@ -10941,7 +11067,7 @@ function maBuddyView() {
     else out += '<div class="mb-ans">' + (st.kind === "number" ? ansField('id="mbA"', "", hasFrac(st.ask) || hasFrac(P.question)) : '<input id="mbA" placeholder="Tell Buddy what you think" autocomplete="off">') + (st.unit ? '<span class="mb-unit">' + esc(st.unit) + '</span>' : '') + mbMic("mbA") +
       '<button class="btn primary" data-mbcheck' + (MB.checking ? ' disabled' : '') + '>' + (MB.checking ? '…' : st.kind === "number" ? 'Check' : 'Done') + '</button></div>';
     if (MB.fb && !MB.fb.ok) out += '<p class="ma-gf no">🤔 Not quite. ' + fracHtml(st.hint || "Read the question again and look at your model.") + '</p>' + (MB.tries >= 2 && !isFinal ? '<button class="btn soft" data-mbshow>👀 Show me this step</button>' : '') +
-      (MB.tries >= 2 && isFinal ? '<p class="cw-tip">Buddy won’t give the final answer. Look back at your model and the steps above, or ask ' + esc(S.home.teacher || 'your teacher') + '.</p>' : '');
+      (MB.tries >= 2 && isFinal ? '<p class="cw-tip">Buddy won’t give the final answer. Look back at your model and the steps above, or ask ' + esc(S.home.askWho || S.home.teacher || 'your teacher') + '.</p>' : '');
     else if (MB.hint) out += '<p class="ma-gf no">💡 ' + esc(st.hint || "Look at your model. What do you know already?") + '</p>';
     else out += '<button class="btn soft" data-mbhint style="margin-top:8px">💡 Give me a hint</button>';
     out += mbReqHtml(isFinal && MB.tries >= 2) + '</div>' + mbAskBox();
@@ -11146,7 +11272,10 @@ function mpTimerStart(secs) {
     var left = Math.max(0, Math.round((MP.tEnd - Date.now()) / 1000)), el = $("mpTimer");
     if (el) { el.textContent = mpClock(left); el.className = left <= 300 ? "low" : ""; }
     if (left === 300) flash("5 minutes left.");
-    if (left <= 0) { mpTimerStop(); if (MP.view === "round") { flash("Time’s up! Handing in your paper…"); mpMark(true); } }
+    if (left <= 0) { mpTimerStop(); if (MP.view === "round") { mpKeep();
+      var wrote = MP.round.items.some(function(q, k) { return mpHas(MP.ans[k]) || mpHas(MP.work[k]) || (MP.round.mode === "paper" && mpPicOk(k)); });
+      if (!wrote) { MP.stop = "The time is up, but nothing is written yet, so nothing was handed in. Carry on without the clock, or go back and choose another paper."; mpDraw(); window.scrollTo(0, 0); return; }   // 🕊️ never a blank hand-in
+      flash("Time’s up! Handing in your paper…"); mpMark(true); } }
   }, 1000);
 }
 function mpClock(left) { var h = Math.floor(left / 3600), m = Math.floor(left % 3600 / 60), s = left % 60; return (h ? h + ":" + ("0" + m).slice(-2) : m) + ":" + ("0" + s).slice(-2); }
@@ -11645,18 +11774,18 @@ function maModelView() {
         (MA.shown ? '<ol class="ma-steps">' + steps.slice(0, MA.shown).map(function(x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ol>' : '') : '') +
       '<div class="ma-row" style="margin-top:12px">' + (done ? '' : '<button class="btn primary" id="maNext">💡 ' + (MA.shown ? 'Next hint' : 'Show a hint') + '</button>') +
       (m.answer && done ? (MA.revealed ? '<div class="ma-ans">✅ ' + esc(m.answer) + '</div>' : '<button class="btn soft" id="maAns">Check my answer</button>') : '') + '</div>' : '') +
-    '<p class="cw-tip">Check the model matches the question. If something looks wrong, draw it your way and ask ' + esc(S.home.teacher || 'your teacher') + '.</p></div></div>';
+    '<p class="cw-tip">Check the model matches the question. If something looks wrong, draw it your way and ask ' + esc(S.home.askWho || S.home.teacher || 'your teacher') + '.</p></div></div>';
 }
 /** 🏫 SLS (Student Learning Space) and KooBits: their sign-in pages can't be shown inside another website, so these buttons open the real login pages in a new tab. */
 function maSlsView() {
   return '<div class="sls"><div class="sls-top"><div class="sls-logo">SLS</div><div><b>Student Learning Space</b><span>Your lessons and assignments from MOE’s SLS.</span></div></div>' +
     '<a class="sls-go" href="' + SLS_URL + '" target="_blank" rel="noopener">🔐 Log in to SLS <span>opens in a new tab</span></a>' +
     '<ol class="sls-steps"><li>Tap <b>Log in to SLS</b>.</li><li>Log in the way your school taught you (your SLS username and password, or Singpass if your school uses it).</li><li>When you’re done, come back to this tab: your Class Hub is still here.</li></ol>' +
-    '<p class="cw-tip">Forgot your SLS password? Ask ' + esc(S.home.teacher || 'your teacher') + '. Never share your password with a friend.</p></div>' +
+    '<p class="cw-tip">Forgot your SLS password? Ask ' + esc(S.home.askWho || S.home.teacher || 'your teacher') + '. Never share your password with a friend.</p></div>' +
     '<div class="sls"><div class="sls-top"><div class="sls-logo kb">Koo<br>Bits</div><div><b>KooBits</b><span>Maths practice, quests and eBooks from KooBits.</span></div></div>' +
     '<a class="sls-go" href="' + KOOBITS_URL + '" target="_blank" rel="noopener">🔐 Log in to KooBits <span>opens in a new tab</span></a>' +
     '<ol class="sls-steps"><li>Tap <b>Log in to KooBits</b>.</li><li>Type the KooBits login ID and password your school gave you.</li><li>When you’re done, come back to this tab: your Class Hub is still here.</li></ol>' +
-    '<p class="cw-tip">Forgot your KooBits login? Ask ' + esc(S.home.teacher || 'your teacher') + '.</p></div>';
+    '<p class="cw-tip">Forgot your KooBits login? Ask ' + esc(S.home.askWho || S.home.teacher || 'your teacher') + '.</p></div>';
 }
 /** "Build the model with me": one question at a time; each right answer draws more of the model. */
 function maGuideHtml(m, lvl) {
@@ -11948,25 +12077,27 @@ function pollNotice(sig) {
   if (sig === PLH.sig) return;
   var before = PLH.sig.split(",").filter(Boolean); PLH.sig = sig;
   call("pollApi", "list", "{}").then(function(r) {
-    pollTake(r.polls || []);
+    pollTake(r.polls || [], r);
     var fresh = sig.split(",").filter(function(id) { return id && before.indexOf(id) < 0; });
     if (fresh.length && !S.preview) flash("📊 " + S.home.teacher + " has a poll for you. Tap Poll when you’re ready.");
     if (S.tab === "poll" && !PLH.cur) pollList();
   }).catch(function() {});
 }
-function pollTake(list) {
-  PLH.list = list; S.home.polls = { n: list.length, todo: S.preview ? 0 : list.filter(function(p) { return p.open && !p.done; }).length };
+function pollTake(list, r) {
+  if (r) { PLH.tsr = r.tsr || []; PLH.tsrQ = r.tsrQ || []; PLH.talkTo = r.talkTo || []; }
+  var all = list.concat(PLH.tsr || []);
+  PLH.list = list; S.home.polls = { n: all.length, todo: S.preview ? 0 : all.filter(function(p) { return p.open && !p.done; }).length };
   setTabs(S.home);
 }
 function renderPoll() {
   $("topTitle").textContent = "Poll"; PLH.cur = null;
   $("app").innerHTML = '<div class="pl-head"><h2>📊 Polls</h2><p class="muted">' + esc(S.home.teacher) + ' would like to know what you think.</p></div><div id="plList">' + SPIN + '</div>';
-  call("pollApi", "list", "{}").then(function(r) { pollTake(r.polls || []); pollList(); }).catch(function(e) { $("plList").innerHTML = '<div class="msg err">' + esc(e.message) + '</div>'; });
+  call("pollApi", "list", "{}").then(function(r) { pollTake(r.polls || [], r); pollList(); }).catch(function(e) { $("plList").innerHTML = '<div class="msg err">' + esc(e.message) + '</div>'; });
 }
 function pollList() {
   var el = $("plList"); if (!el) { if (S.tab === "poll") renderPoll(); return; }
-  if (!PLH.list.length) { el.innerHTML = '<div class="card" style="text-align:center"><div style="font-size:40px">📭</div><p class="muted">No polls right now.</p></div>'; return; }
-  el.innerHTML = PLH.list.map(function(p, i) {
+  if (!PLH.list.length && !(PLH.tsr || []).length) { el.innerHTML = '<div class="card" style="text-align:center"><div style="font-size:40px">📭</div><p class="muted">No polls right now.</p></div>'; return; }
+  el.innerHTML = tsrCards() + PLH.list.map(function(p, i) {
     var n = p.questions.length;
     return '<div class="pl-item"><span class="pl-tag ' + (p.done ? 'done">✓ Done' : 'todo">To do') + '</span><h3>' + esc(p.title) + '</h3><div class="muted">' + n + ' question' + (n === 1 ? '' : 's') + (p.anon ? ' · 🙈 Anonymous: ' + esc(S.home.teacher) + ' won’t see who answered' : '') + (p.open ? '' : ' · closed') + '</div>' +
       (!p.done && p.open ? '<button class="btn primary big" data-plgo="' + i + '">Start ›</button>' : '') +
@@ -11974,6 +12105,52 @@ function pollList() {
       (p.done && p.open ? '<button class="btn soft" data-plgo="' + i + '">✏️ Change my answers</button>' : '') + '</div>';
   }).join("");
 }
+/* 🌉 The class check-in about a form teacher: 14 sentences, one at a time. Nobody can see what one child answered: the
+   answers are added to the class totals and never kept with a name. */
+var TSR = null;
+function tsrCards() {
+  return (PLH.tsr || []).map(function(x, i) {
+    return '<div class="pl-item"><span class="pl-tag ' + (x.done ? 'done">✓ Done' : 'todo">To do') + '</span><h3>🌉 Me and ' + esc(x.teacher) + '</h3><div class="muted">14 short sentences · 🙈 nobody sees what you answered</div>' +
+      (x.done ? '<p class="muted" style="margin:10px 0 0">Thank you. Your answers are in the class total, so they can’t be changed.</p><button class="btn soft" data-tsrtalk>💛 I’d like to talk to someone</button>' : '<button class="btn primary big" data-tsrgo="' + i + '">Start ›</button>') + '</div>'; }).join("");
+}
+function tsrIntro(i) {
+  var x = PLH.tsr[i]; if (!x) return; TSR = { x: x, i: -1, a: [] }; var T = esc(x.teacher);
+  $("app").innerHTML = '<div class="pl-head"><h2>🌉 Me and ' + T + '</h2><p class="muted">It helps ' + T + ' be a better teacher for your class.</p></div><div class="pl-item"><h3>Before you start</h3><ul class="tsr-ul">' +
+    '<li>🙈 <b>Nobody can see what you answered.</b> Your answers are added to the whole class’s, without your name.</li><li>👥 ' + T + ' only sees the class together, and only when at least 10 of you have answered.</li><li>💬 There are no right or wrong answers. Say what is true for you.</li><li>⏭️ You can skip any sentence.</li><li>📝 It doesn’t change your marks, stamps or report.</li></ul>' +
+    '<div class="pl-nav"><button class="btn soft" data-tsrx>Not now</button><button class="btn primary" data-tsrn>I’m ready ›</button></div></div>' + tsrTalkBar(); window.scrollTo(0, 0);
+}
+function tsrTalkBar() { return '<div class="tsr-talk"><span>Is something worrying you?</span><button class="btn soft" data-tsrtalk>💛 I’d like to talk to someone</button></div>'; }
+function tsrStep() {
+  var i = TSR.i, n = PLH.tsrQ.length, v = TSR.a[i];
+  $("app").innerHTML = '<div class="pl-head"><h2>🌉 Me and ' + esc(TSR.x.teacher) + '</h2></div><div class="pl-item"><div class="pl-steps" aria-hidden="true">' + PLH.tsrQ.map(function(_, k) { return '<i class="' + (k <= i ? 'on' : '') + '"></i>'; }).join("") + '</div>' +
+    '<div class="pl-qn">Sentence ' + (i + 1) + ' of ' + n + ' · “this teacher” means ' + esc(TSR.x.teacher) + '</div><div class="pl-qt" id="plQ">' + esc(PLH.tsrQ[i]) + '</div><div class="muted" style="margin:-6px 0 10px">How true is this for you?</div>' +
+    '<div class="pl-scale" role="group" aria-label="How true is this for you?">' + [1, 2, 3, 4, 5].map(function(k) { return '<button class="pl-ch' + (v === k ? ' on' : '') + '" data-tsrv="' + k + '" aria-pressed="' + (v === k) + '" aria-label="' + k + (k === 1 ? ', almost never true' : k === 5 ? ', almost always true' : '') + '">' + k + '</button>'; }).join("") + '</div><div class="pl-ends"><span>1 = Almost never true</span><span>5 = Almost always true</span></div>' +
+    '<button class="btn soft" data-tsrskip>⏭️ Skip this one</button><div class="pl-nav"><button class="btn soft" data-tsrb>‹ Back</button><button class="btn primary" data-tsrn' + (v ? '' : ' disabled') + '>' + (i === n - 1 ? 'Send ✓' : 'Next ›') + '</button></div></div>' + tsrTalkBar(); window.scrollTo(0, 0);
+}
+function tsrSend(t) {
+  if (S.preview) { flash("Teacher preview: answers aren’t saved."); return renderPoll(); }
+  var done = busy(t, "Sending…"), a = PLH.tsrQ.map(function(_, k) { return TSR.a[k] || 0; }), nm = TSR.x.teacher;
+  call("pollApi", "tsr", JSON.stringify({ id: TSR.x.id, a: a })).then(function(r) { done(); TSR = null; pollTake(r.polls || [], r);
+    $("app").innerHTML = '<div class="pl-item pl-thanks"><div>🌉</div><h2>Thank you for being honest!</h2><p class="muted">Your answers are now part of the class total. Nobody can see which ones were yours, not even ' + esc(nm) + '.</p></div>' + tsrTalkBar() + '<button class="btn soft big" style="width:100%;margin-top:14px" data-plhome>‹ Back to polls</button>'; window.scrollTo(0, 0);
+  }, function(e) { done(); flash(e.message, true); });
+}
+/** 💛 Telling a teacher, by name, that you'd like to talk. Nothing about the answers is sent. */
+function tsrTalk() {
+  var L = PLH.talkTo || [], d = sheet("💛 Who would you like to talk to?", (L.length ? '<p class="muted">Only the person you choose is told. They’ll see your name, but nothing about your answers.</p><div class="pl-choices" role="group">' + L.map(function(x) { return '<button class="pl-ch" data-tsrto="' + x.k + '"><span class="bx"></span><span>' + esc(x.name) + '</span></button>'; }).join("") + '</div>' +
+    '<label class="tsr-sc"><input type="checkbox" id="tsrSc"> <span>I’d rather see the school counsellor. Please just help me arrange it.</span></label>' : '<p>Please tell a grown-up you trust: a teacher, the school counsellor, or someone at home.</p>') +
+    '<p class="muted" style="margin:14px 0 0">You can also call <a href="tel:18002744788"><b>Tinkle Friend 1800 2744 788</b></a>. If you’re in danger now, tell a grown-up near you or call <a href="tel:999"><b>999</b></a>.</p>'); return d;
+}
+document.addEventListener("click", function(e) {
+  var t = e.target.closest && e.target.closest("[data-tsrgo],[data-tsrn],[data-tsrb],[data-tsrx],[data-tsrv],[data-tsrskip],[data-tsrtalk],[data-tsrto]"); if (!t) return;
+  if (t.hasAttribute("data-tsrtalk")) return tsrTalk();
+  if (t.hasAttribute("data-tsrto")) { var done = busy(t, "Telling them…"), sc = $("tsrSc"); return call("pollApi", "talk", JSON.stringify({ to: t.getAttribute("data-tsrto"), sc: !!(sc && sc.checked) })).then(function(r) { done(); closeSheet(); flash("💛 " + r.name + (r.again ? " already knows, and will find a quiet time to talk." : " knows you’d like to talk, and will find a quiet time.")); }, function(x) { done(); flash(x.message, true); }); }
+  if (t.hasAttribute("data-tsrgo")) return tsrIntro(+t.getAttribute("data-tsrgo"));
+  if (t.hasAttribute("data-tsrx")) return renderPoll(); if (!TSR) return;
+  if (t.hasAttribute("data-tsrv")) { TSR.a[TSR.i] = +t.getAttribute("data-tsrv"); return tsrStep(); }
+  if (t.hasAttribute("data-tsrb")) { TSR.i--; return TSR.i < 0 ? tsrIntro(PLH.tsr.indexOf(TSR.x)) : tsrStep(); }
+  if (t.hasAttribute("data-tsrskip")) TSR.a[TSR.i] = 0;
+  if (TSR.i >= PLH.tsrQ.length - 1) return tsrSend(t); TSR.i++; tsrStep();
+});
 function pollStart(i) {
   var p = PLH.list[i]; if (!p) return;
   if (S.preview) { flash("This is the teacher’s preview: you can look, but answers aren’t saved."); }
@@ -12044,7 +12221,7 @@ document.addEventListener("click", function(e) {
     return chain.then(function() {
     var done = busy(t, "Sending…");
     call("pollApi", "answer", JSON.stringify({ id: C.p.id, answers: C.a })).then(function(r) {
-      done(); pollTake(r.polls || []); var p2 = PLH.list.filter(function(x) { return x.id === C.p.id; })[0] || C.p; pollThanks(p2);
+      done(); pollTake(r.polls || [], r); var p2 = PLH.list.filter(function(x) { return x.id === C.p.id; })[0] || C.p; pollThanks(p2);
     }, function(err) { done(); flash(err.message, true); });
     }, function() { pollStep(); });
   }
@@ -12628,9 +12805,10 @@ function drawComments(list) {
 // ---------------- Ask your teacher ----------------
 function renderAsk() {
   var t = S.home.teacher;
-  $("topTitle").textContent = "Ask " + t;
+  var FT = S.home.formTeachers || [], two = FT.length > 1;   // 👩‍🏫🧑‍🏫 both form teachers, as equals
+  $("topTitle").textContent = two ? "Ask your teachers" : "Ask " + t;
   setDot(0);
-  $("app").innerHTML = '<div class="askhead">' + avatar(t).replace('style="background:' + STICK[hue(t)] + '"', "") + '<div><h2>Ask ' + esc(t) + '</h2><p>Only you and ' + esc(t) + ' can see this chat. For anything urgent, tell a teacher straight away.</p></div></div>' +
+  $("app").innerHTML = '<div class="askhead">' + avatar(t).replace('style="background:' + STICK[hue(t)] + '"', "") + '<div><h2>Ask ' + (two ? 'your teachers' : esc(t)) + '</h2><p>' + (two ? '<b>Your form teachers: ' + esc(FT.join(" and ")) + '.</b> Your classmates can’t see this chat.' : 'Only you and your teachers can see this chat.') + ' For anything urgent, tell a teacher straight away.</p></div></div>' +
     (typeof pbOn === "function" && pbOn() ? '<button class="pbcard" data-pbopen><span class="pbcard-f">' + pbSvg(S.pbChar || "mei", "smile") + '</span><span class="pbcard-t"><b>🤝 Talk to a Peer Supporter</b><small>How are you feeling? Chat with Mei, Aisyah, Arjun or Jun Hao about anything.</small></span><span class="pbcard-go">▸</span></button>' : '') +
     '<div class="chat" id="chat" aria-live="polite">' + SPIN + '</div>' +
     '<div class="composer" id="composer"><div class="attach hidden" id="attach"></div><div class="composer-in">' +
@@ -12963,9 +13141,9 @@ function puDraw() {
 }
 /** A photo, redrawn on this device: the big copy (≤ 1600 px) and a small one, both JPEG (no location or other hidden details). */
 function puPrep(file, max) {
-  max = max || 1600;
+  max = max || 1280;
   var draw = function(src, w, h, max, q) { var k = Math.min(1, max / Math.max(w, h)), c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k)); var x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(src, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", q); };
-  var finish = function(src, w, h) { var big = draw(src, w, h, max, 0.85), q = 0.8; while (big.length > 3800000 && q > 0.45) { big = draw(src, w, h, max, q); q -= 0.1; } return { photo: big, thumb: draw(src, w, h, 360, 0.72) }; };
+  var finish = function(src, w, h) { var big = draw(src, w, h, max, 0.78), q = 0.72; while (big.length > 3800000 && q > 0.45) { big = draw(src, w, h, max, q); q -= 0.1; } return { photo: big, thumb: draw(src, w, h, 360, 0.72) }; };
   var viaImg = function() { return new Promise(function(res, rej) { var u = URL.createObjectURL(file), im = new Image(); im.onload = function() { try { var r = finish(im, im.naturalWidth, im.naturalHeight); URL.revokeObjectURL(u); res(r); } catch (e) { rej(e); } }; im.onerror = function() { URL.revokeObjectURL(u); rej(new Error("This photo can’t be opened. Try taking it again, or choose another.")); }; im.src = u; }); };
   if (window.createImageBitmap) return createImageBitmap(file, { imageOrientation: "from-image" }).then(function(b) { var r = finish(b, b.width, b.height); try { b.close(); } catch (e) {} return r; }, viaImg);   // turned the right way up (phone photos)
   return viaImg();
@@ -13345,7 +13523,7 @@ function etPlayer(v) {
   var src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(v.yt) + "?enablejsapi=1&controls=0&rel=0&modestbranding=1&playsinline=1&iv_load_policy=3&disablekb=1&fs=0&autoplay=1&cc_load_policy=0&origin=" + encodeURIComponent(location.origin);
   return '<div class="et-frame' + (v.shape === "p" ? ' tall' : '') + '" id="etf_' + esc(v.id) + '"><iframe title="' + esc(v.title) + '" src="' + src + '" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin" tabindex="-1"></iframe>' +
     '<div class="et-cover" data-etpp="' + esc(v.id) + '"></div><div class="et-wm" aria-hidden="true"></div>' +
-    '<div class="et-blocked" hidden><span>📵</span><b>This video can’t play on this device.</b><small>Some school devices don’t allow YouTube, where our class videos are kept. You can watch it at home, or ask ' + esc((S.home && S.home.teacher) || "your teacher") + ' to show it in class.</small></div>' +
+    '<div class="et-blocked" hidden><span>📵</span><b>This video can’t play on this device.</b><small>Some school devices don’t allow YouTube, where our class videos are kept. You can watch it at home, or ask ' + esc((S.home && (S.home.askWho || S.home.teacher)) || "your teacher") + ' to show it in class.</small></div>' +
     '<div class="et-ctl"><button data-etpp="' + esc(v.id) + '" aria-label="Play or pause">⏯</button><button data-etmute="' + esc(v.id) + '" aria-label="Sound on or off">🔊</button><button data-etre="' + esc(v.id) + '" aria-label="Start again">↺</button><button data-etnat="' + esc(v.id) + '" class="et-help">Won’t play? Tap</button></div></div>';
 }
 function etFrame(id) { var f = $("etf_" + id); return f ? f.querySelector("iframe") : null; }
@@ -13786,7 +13964,7 @@ function pbSayOne(text, done) {
   var words = String(text).split(/\s+/).length, ms = Math.max(1200, words * 330), quiet = Math.min(2200, 500 + words * 90);
   if (PB.vmode) { PB.tt = setTimeout(end, quiet + 500); return; }   // 🎬 a real person on screen: words as subtitles, no computer voice
   if (PB.voice && window.speechSynthesis && window.SpeechSynthesisUtterance) {
-    try { window.speechSynthesis.cancel(); var L = PB_LOOK[PB.char] || PB_LOOK.mei, u = new SpeechSynthesisUtterance(String(text).replace(/[“”]/g, '"')); var v = pbVoiceFor(); if (v) u.voice = v; u.lang = v ? v.lang : "en-SG"; u.rate = 1; u.pitch = L.f ? 1.3 : 1.12; u.onend = end; u.onerror = end; window.speechSynthesis.speak(u); PB.tt = setTimeout(end, ms + 6000); return; } catch (e) {}
+    try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); speechSynthesis.resume(); var L = PB_LOOK[PB.char] || PB_LOOK.mei, u = new SpeechSynthesisUtterance(String(text).replace(/[“”]/g, '"')); var v = pbVoiceFor(); if (v) u.voice = v; u.lang = v ? v.lang : "en-SG"; u.rate = 1; u.pitch = L.f ? 1.3 : 1.12; u.onend = end; u.onerror = end; window.speechSynthesis.speak(u); PB.tt = setTimeout(end, ms + 6000); return; } catch (e) {}
   }
   PB.tt = setTimeout(end, quiet);   // voice off: the mouth moves briefly and the next words come at reading pace
 }
@@ -15914,7 +16092,7 @@ var Maker = (function() {
       // made big (2048 px on the long side) for ⬇️ Save, and 1600 px for the wall; both are fresh pictures with no camera or location details
       var sz = size(), big = M.mode === "collage" || M.mode === "drawing" ? 2048 : Math.min(2048, Math.max(1600, M.imgs[0] ? Math.max(M.imgs[0].width, M.imgs[0].height) : 1600)), s = big / Math.max(sz.W, sz.H), out = document.createElement("canvas"); out.width = Math.round(sz.W * s); out.height = Math.round(sz.H * s);
       M.cache = null; paint(out, true); M.cache = null;
-      var photo = SKit.jpeg(out, 1600, 0.88), thumb = SKit.jpeg(out, 360, 0.75), full = SKit.jpeg(out, big, 0.92); SKit.free(out);
+      var photo = SKit.jpeg(out, 1280, 0.76), thumb = SKit.jpeg(out, 360, 0.68), full = SKit.jpeg(out, big, 0.92); SKit.free(out);
       M.out = { photo: photo, thumb: thumb, blob: SKit.blobOf(photo), full: SKit.blobOf(full), kind: M.mode, words: words().filter(Boolean) };
       done();
     }, function() { if (M) say("Fix your words, then tap ✨ Finish again."); });
